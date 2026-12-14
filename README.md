@@ -10,11 +10,13 @@ rendering / editing defects and writes a Markdown report.
   duplicated segments in rendered videos).
 - **Black frames / runs** — frames whose mean luma is near zero, reported the
   same way.
-- **Scene cuts** — hard cuts between shots, reported as frame index and
-  timestamp (adjacent-frame difference above a threshold).
+- **Scene cuts** — hard cuts between shots, reported as frame index,
+  timestamp, and the difference value that triggered the detection
+  (adjacent-frame difference above a threshold).
 - **Audio analysis** — overall peak and RMS levels in dBFS, plus silent runs
   (passages below a configurable level for at least a configurable duration).
-  Videos without an audio stream are reported as such, not an error.
+  A peak above −1 dBFS is flagged as near-clipping. Videos without an audio
+  stream are reported as such, not an error.
 - **Header stats** — resolution, fps, total frames, duration.
 
 Frame indices are zero-based and both endpoints of a run are inclusive.
