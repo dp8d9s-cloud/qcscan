@@ -10,6 +10,11 @@ rendering / editing defects and writes a Markdown report.
   duplicated segments in rendered videos).
 - **Black frames / runs** — frames whose mean luma is near zero, reported the
   same way.
+- **Scene cuts** — hard cuts between shots, reported as frame index and
+  timestamp (adjacent-frame difference above a threshold).
+- **Audio analysis** — overall peak and RMS levels in dBFS, plus silent runs
+  (passages below a configurable level for at least a configurable duration).
+  Videos without an audio stream are reported as such, not an error.
 - **Header stats** — resolution, fps, total frames, duration.
 
 Frame indices are zero-based and both endpoints of a run are inclusive.
@@ -28,11 +33,14 @@ g++ -O3 -std=c++17 -o qcscan qcscan.cpp
 ## Usage
 
 ```sh
-./qcscan <video.mp4> [--dup-threshold X] [--black-threshold Y] [--out report.md]
+./qcscan <video.mp4> [--dup-threshold X] [--black-threshold Y]
+                     [--cut-threshold Z] [--silence-threshold DB]
+                     [--silence-duration S] [--out report.md]
 ```
 
 Defaults: duplicate mean-absolute-difference ≤ 0.5 (0–255 scale),
-black mean BT.601 luma ≤ 10.
+black mean BT.601 luma ≤ 10, scene-cut adjacent-frame difference > 40,
+silence = RMS below −50 dBFS for at least 0.5 s.
 
 ## Verification
 
@@ -41,6 +49,12 @@ The tool was verified against synthetic ground truth: a clean control video
 10-frame black segment. Both planted defects were detected with zero frame
 error and the clean control produced zero false positives. See
 [SCORECARD.md](SCORECARD.md) for the full scoring.
+
+v2 (scene cuts + audio) was verified the same way against a second ground
+truth set — planted hard cuts at exact frames, a planted 1.0 s silence, and
+known audio levels — with an independent re-compilation and re-run. All
+checks passed, including the full v1 regression set. See
+[SCORECARD_V2.md](SCORECARD_V2.md).
 
 ## Why
 
